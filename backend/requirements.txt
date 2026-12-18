@@ -16,7 +16,10 @@ alembic>=1.13.0
 #     codec (OmniVoice) cannot load there.
 #   - Windows ROCm: AMD's newest stable wheel is 2.9.1+rocm7.2.1, pinned in
 #     requirements-rocm.txt and installed by build_binary.py --rocm.
-torch>=2.10.0; sys_platform != "darwin" or platform_machine != "x86_64"
+# <2.16: torch 2.16 removed torch.jit.script, which curated-transformers
+# (Kokoro via misaki/spacy) and linacodec (LuxTTS) call at import time.
+# See jamiepine/voicebox#1483.
+torch>=2.10.0,<2.16; sys_platform != "darwin" or platform_machine != "x86_64"
 torch>=2.2.0,<2.3; sys_platform == "darwin" and platform_machine == "x86_64"
 transformers>=4.36.0,<=4.57.6
 accelerate>=0.26.0
