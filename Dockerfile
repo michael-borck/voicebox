@@ -49,6 +49,14 @@ RUN pip install --no-cache-dir --upgrade pip
 
 COPY backend/requirements.txt backend/requirements-nodeps.txt ./
 
+# Every pip install below writes to --prefix=/install, which pip does not treat
+# as installed, so each step re-resolves torch from scratch: the Qwen3-TTS
+# install pulled torch 2.16 over the capped one. A constraint applies to all of
+# them. <2.16: torch 2.16 removed torch.jit.script, which curated-transformers
+# (Kokoro) and linacodec (LuxTTS) call at import (jamiepine/voicebox#1483).
+RUN printf 'torch<2.16\n' > /build/constraints.txt
+ENV PIP_CONSTRAINT=/build/constraints.txt
+
 # ROCm wheel index. 7.2 is the oldest PyTorch ROCm index with torch>=2.10
 # (the CVE-2026-24747 floor in requirements.txt); the 6.x indexes stop at 2.9.1.
 ARG ROCM_VERSION=7.2
